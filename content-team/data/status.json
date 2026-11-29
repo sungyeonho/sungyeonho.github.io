@@ -1,0 +1,19 @@
+{
+  "sample": true,
+  "updated": "2026-11-29T07:30:00+09:00",
+  "today": { "ideas": 10, "scripts": 3, "edits": 2, "clips": 6, "posts": 3, "replies": 24 },
+  "log": [
+    { "time": "07:30", "agent": "platform-packager", "task": "릴스·틱톡·쇼츠 캡션 3세트 작성", "status": "waiting" },
+    { "time": "07:22", "agent": "edit-planner", "task": "숏폼 편집 지시서 2개", "status": "done" },
+    { "time": "07:15", "agent": "voice-keeper", "task": "대본 3개 말투 수정 (금지어 4곳)", "status": "done" },
+    { "time": "07:08", "agent": "script-writer", "task": "숏폼 대본 3개 작성", "status": "done" },
+    { "time": "07:00", "agent": "hook-writer", "task": "훅 30개 작성, 추천 9개", "status": "done" },
+    { "time": "06:45", "agent": "clip-finder", "task": "롱폼 1개에서 클립 6개 발견", "status": "done" },
+    { "time": "06:20", "agent": "trend-finder", "task": "아이디어 10개, ⭐ 3개 선정", "status": "done" }
+  ],
+  "approvals": [
+    { "title": "이 기능 모르면 매일 1시간 버려요", "platform": "tiktok", "file": "pipeline/posts/example.md" },
+    { "title": "이 기능 모르면 매일 1시간 버려요", "platform": "instagram", "file": "pipeline/posts/example.md" },
+    { "title": "이 기능 모르면 매일 1시간 버려요", "platform": "youtube", "file": "pipeline/posts/example.md" }
+  ]
+}

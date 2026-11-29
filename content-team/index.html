@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 콘텐츠 팀</title>
+<meta name="description" content="유튜브 · 인스타그램 · 틱톡을 운영하는 10개 AI 에이전트 대시보드">
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#171b25; --line:#242a37;
+    --text:#e8ebf2; --muted:#8a93a6; --dim:#596173;
+    --ideas:#5aa9ff; --scripts:#ff8a3d; --voice:#a78bfa; --editing:#34d399;
+    --clips:#f87171; --posting:#facc15; --comments:#f472b6; --kb:#94a3b8;
+    --yt:#ff3b3b; --ig:#e1306c; --tt:#25f4ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+  header{text-align:center;padding:12px 0 20px}
+  .plats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);
+    border-radius:999px;background:var(--panel);font-size:13px;color:var(--text)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  h1{font-size:clamp(28px,7vw,52px);line-height:1.08;margin:0;letter-spacing:-.02em;font-weight:800}
+  h1 em{font-style:normal;color:var(--scripts)}
+  .sub{color:var(--muted);margin:10px 0 0;font-size:15px}
+  .banner{margin:16px auto 0;max-width:560px;font-size:13px;color:#fbbf24;background:#2a2210;
+    border:1px solid #4a3a12;border-radius:10px;padding:8px 12px;display:none}
+  .grid{display:grid;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 12px;display:flex;gap:8px;align-items:center}
+  .card h2 .n{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .card h2{flex-wrap:wrap}.card h2 small{font-weight:400;color:var(--dim)}
+  /* network */
+  .net{position:relative}
+  .net svg{width:100%;height:auto;display:block;max-height:560px}
+  .net text{font-family:inherit}
+  .glabel{font-size:12px;letter-spacing:.14em;fill:var(--text);font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+  .alabel{font-size:8.5px;fill:var(--muted)}
+  .flow{stroke-dasharray:3 7;animation:flow 1.6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-20}}
+  .pulse{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.7;transform:scale(1.35)}}
+  @media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .k{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .stat .v{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  /* lists */
+  .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+  .row:first-of-type{border-top:0}
+  .time{color:var(--dim);font-variant-numeric:tabular-nums;font-size:12px;width:40px;flex:none}
+  .agent{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;flex:none}
+  .task{color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .st{font-size:11px;padding:2px 8px;border-radius:999px;flex:none}
+  .st.done{color:#4ade80;background:#0f2a1a}
+  .st.waiting{color:#fbbf24;background:#2a2210}
+  .appr{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);
+    border-radius:12px;background:var(--panel2);margin-top:8px}
+  .appr:first-of-type{margin-top:0}
+  .pbadge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;flex:none;color:#000}
+  .appr .t{flex:1;min-width:0;font-size:14px}
+  .appr .f{font-size:11px;color:var(--dim);font-family:ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty{color:var(--dim);font-size:14px;padding:8px 0}
+  /* team */
+  .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .grp{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .grp .h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em}
+  .grp .h span.c{color:var(--dim);font-weight:400;letter-spacing:0;margin-left:auto}
+  .ag{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+  .ag b{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:500}
+  .ag p{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+  code.cmd{display:block;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg);
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;color:var(--text)}
+  code.cmd span{color:var(--dim)}
+  footer{color:var(--dim);font-size:12px;text-align:center;margin-top:24px}
+  @media (min-width:860px){
+    .top{grid-template-columns:1.35fr 1fr}
+    .mid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:520px){ .stats{grid-template-columns:repeat(2,1fr)} .stat .k{white-space:nowrap} .agent{display:none} .net{padding:12px 4px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="plats">
+      <span class="chip"><span class="dot" style="background:var(--yt)"></span>YouTube</span>
+      <span class="chip"><span class="dot" style="background:var(--ig)"></span>Instagram</span>
+      <span class="chip"><span class="dot" style="background:var(--tt)"></span>TikTok</span>
+    </div>
+    <h1><em>10</em>개의 AI 에이전트가<br>운영하는 콘텐츠 팀</h1>
+    <p class="sub">아이디어부터 대본, 편집 지시, 플랫폼별 캡션까지. 게시는 내가 승인할 때만.</p>
+    <div class="banner" id="banner">지금 보이는 숫자는 예시 데이터예요. 에이전트를 실행하면 실제 기록으로 바뀝니다.</div>
+  </header>
+
+  <div class="grid top">
+    <section class="card net">
+      <h2><span class="n">01</span>팀 구조 <small>최근 작업한 에이전트는 밝게 표시돼요</small></h2>
+      <svg id="net" viewBox="0 0 420 420" role="img" aria-label="8개 그룹 10개 에이전트 연결도"></svg>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2><span class="n">02</span>오늘 <small id="updated"></small></h2>
+        <div class="stats" id="stats"></div>
+      </section>
+      <section class="card">
+        <h2><span class="n">03</span>승인 대기 <small>내가 OK 해야 나가요</small></h2>
+        <div id="approvals"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid mid" style="margin-top:14px">
+    <section class="card">
+      <h2><span class="n">04</span>에이전트 로그</h2>
+      <div id="log"></div>
+    </section>
+    <section class="card">
+      <h2><span class="n">05</span>사용법 <small>content-team 폴더에서 claude 실행</small></h2>
+      <code class="cmd">/daily <span># 아이디어 → 대본 → 캡션, 승인 대기에서 멈춤</span></code>
+      <code class="cmd">/clips <span># 롱폼 자막 → 숏폼 클립 + 캡션</span></code>
+      <code class="cmd">/approve <span># 승인하고 일정표 갱신</span></code>
+      <code class="cmd">/weekly <span># 성과 붙여넣기 → 분석 + 다음 주 일정</span></code>
+      <p class="sub" style="font-size:13px">먼저 <b>knowledge/brand.md</b>에 채널 주제와 타깃을, <b>my-voice.md</b>에 내 대본 예시를 채워주세요.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2><span class="n">06</span>팀원 <small>.claude/agents/*.md</small></h2>
+    <div class="team" id="team"></div>
+  </section>
+
+  <footer>AI 콘텐츠 팀 · 데이터: data/status.json</footer>
+</div>
+
+<script>
+const GROUPS = [
+  { id:"ideas",    no:"01", name:"아이디어", en:"IDEAS",    color:"var(--ideas)",    agents:[["trend-finder","트렌드·아웃라이어 조사, 아이디어 10개"]] },
+  { id:"scripts",  no:"02", name:"대본",     en:"SCRIPTS",  color:"var(--scripts)",  agents:[["hook-writer","첫 3초 훅 10개"],["script-writer","롱폼·숏폼 대본"]] },
+  { id:"voice",    no:"03", name:"보이스",   en:"VOICE",    color:"var(--voice)",    agents:[["voice-keeper","내 말투로 다듬기, 금지어 제거"]] },
+  { id:"editing",  no:"04", name:"편집",     en:"EDITING",  color:"var(--editing)",  agents:[["edit-planner","컷·자막·B-roll·음악 지시서"]] },
+  { id:"clips",    no:"05", name:"클립",     en:"CLIPS",    color:"var(--clips)",    agents:[["clip-finder","롱폼에서 숏폼 구간 찾기"]] },
+  { id:"posting",  no:"06", name:"게시",     en:"POSTING",  color:"var(--posting)",  agents:[["platform-packager","플랫폼별 제목·캡션·해시태그"],["scheduler","주간 게시 일정표"]] },
+  { id:"comments", no:"07", name:"댓글",     en:"COMMENTS", color:"var(--comments)", agents:[["comment-replier","답글 초안, 질문에서 아이디어"]] },
+  { id:"kb",       no:"KB", name:"지식",     en:"KNOWLEDGE",color:"var(--kb)",       agents:[["stats-reader","성과 분석 → 잘 된 훅 기록"]] },
+];
+const STATS = [
+  ["ideas","아이디어","var(--ideas)"],["scripts","대본","var(--scripts)"],["edits","편집 지시","var(--editing)"],
+  ["clips","클립","var(--clips)"],["posts","게시 패키지","var(--posting)"],["replies","답글 초안","var(--comments)"],
+];
+const PLAT = { youtube:["YouTube","var(--yt)"], instagram:["Instagram","var(--ig)"], tiktok:["TikTok","var(--tt)"] };
+const FALLBACK = {"sample":true,"updated":null,"today":{"ideas":0,"scripts":0,"edits":0,"clips":0,"posts":0,"replies":0},"log":[],"approvals":[]};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const agentColor = name => (GROUPS.find(g => g.agents.some(a => a[0] === name)) || {color:"var(--muted)"}).color;
+
+function drawNet(active){
+  const svg = document.getElementById("net"), C = 210, R = 118, NS = "http://www.w3.org/2000/svg";
+  let h = "";
+  // center cloud
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 90; i++){
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 42;
+    const g = GROUPS[Math.floor(rnd() * GROUPS.length)];
+    h += `<circle cx="${(C + Math.cos(a) * r).toFixed(1)}" cy="${(C + Math.sin(a) * r).toFixed(1)}" r="${(rnd() * 1.3 + .4).toFixed(2)}" fill="${g.color}" opacity="${(rnd() * .5 + .25).toFixed(2)}"/>`;
+  }
+  h += `<circle cx="${C}" cy="${C}" r="15" fill="var(--panel2)" stroke="var(--line)"/><text x="${C}" y="${C + 4}" text-anchor="middle" font-size="11" fill="var(--text)" font-weight="700">나</text>`;
+  GROUPS.forEach((g, i) => {
+    const ang = -Math.PI / 2 + i * (Math.PI * 2 / GROUPS.length);
+    const x = C + Math.cos(ang) * R, y = C + Math.sin(ang) * R;
+    const on = g.agents.some(a => active.has(a[0]));
+    h += `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${g.color}" stroke-width="1" opacity="${on ? .9 : .25}" class="${on ? "flow" : ""}"/>`;
+    // agent fan
+    const n = g.agents.length, spread = .9;
+    g.agents.forEach((a, j) => {
+      const aa = ang + (n === 1 ? 0 : (j / (n - 1) - .5) * spread);
+      const ax = x + Math.cos(aa) * 38, ay = y + Math.sin(aa) * 38;
+      const ao = active.has(a[0]);
+      h += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="${g.color}" opacity="${ao ? .8 : .3}"/>`;
+      h += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${ao ? 3.6 : 2.6}" fill="${g.color}" opacity="${ao ? 1 : .45}"/>`;
+      // small decorative sub-dots
+      for (let k = 0; k < 4; k++){
+        const sa = aa + (k - 1.5) * .28, sx = ax + Math.cos(sa) * 11, sy = ay + Math.sin(sa) * 11;
+        h += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${g.color}" opacity=".2"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.1" fill="var(--text)" opacity="${ao ? .7 : .3}"/>`;
+      }
+    });
+    if (on) h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="${g.color}" class="pulse"/>`;
+    h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="var(--bg)" stroke="${g.color}" stroke-width="1.5"/>`;
+    h += `<text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="${g.color}">${g.no}</text>`;
+    // label pushed outward
+    const lx = C + Math.cos(ang) * (R - 34), ly = C + Math.sin(ang) * (R - 34);
+    const isTopBottom = Math.abs(Math.cos(ang)) < .2;
+    const lpx = isTopBottom ? x : lx, lpy = isTopBottom ? (y + (Math.sin(ang) < 0 ? 30 : -24)) : ly + 4;
+    h += `<text x="${lpx.toFixed(1)}" y="${lpy.toFixed(1)}" text-anchor="middle" class="glabel" font-size="10">${g.name}</text>`;
+  });
+  svg.innerHTML = h;
+}
+
+function render(d){
+  const today = d.today || {};
+  document.getElementById("banner").style.display = d.sample ? "block" : "none";
+  if (d.updated){
+    const t = new Date(d.updated);
+    if (!isNaN(t)) document.getElementById("updated").textContent = "업데이트 " + t.toLocaleString("ko-KR", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"});
+  }
+  document.getElementById("stats").innerHTML = STATS.map(([k, label, c]) =>
+    `<div class="stat"><div class="k"><span class="dot" style="background:${c}"></span>${label}</div><div class="v">${Number(today[k] || 0)}</div></div>`).join("");
+
+  const ap = d.approvals || [];
+  document.getElementById("approvals").innerHTML = ap.length ? ap.map(a => {
+    const [pn, pc] = PLAT[a.platform] || [a.platform || "기타", "var(--muted)"];
+    return `<div class="appr"><span class="pbadge" style="background:${pc}">${esc(pn)}</span><div class="t">${esc(a.title)}<div class="f">${esc(a.file)}</div></div></div>`;
+  }).join("") : `<div class="empty">승인할 항목이 없어요.</div>`;
+
+  const log = d.log || [];
+  document.getElementById("log").innerHTML = log.length ? log.map(l =>
+    `<div class="row"><span class="time">${esc(l.time)}</span><span class="agent" style="color:${agentColor(l.agent)}">${esc(l.agent)}</span><span class="task">${esc(l.task)}</span><span class="st ${l.status === "waiting" ? "waiting" : "done"}">${l.status === "waiting" ? "승인 대기" : "완료"}</span></div>`
+  ).join("") : `<div class="empty">아직 기록이 없어요. <b>/daily</b>로 시작해보세요.</div>`;
+
+  document.getElementById("team").innerHTML = GROUPS.map(g =>
+    `<div class="grp"><div class="h" style="color:${g.color}"><span class="dot" style="background:${g.color}"></span>${g.no} ${g.en}<span class="c">${g.agents.length}명</span></div>` +
+    g.agents.map(a => `<div class="ag"><b>${a[0]}</b><p>${a[1]}</p></div>`).join("") + `</div>`).join("");
+
+  drawNet(new Set(log.map(l => l.agent)));
+}
+
+fetch("data/status.json", {cache:"no-store"})
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(render)
+  .catch(() => render(FALLBACK));
+</script>
+</body>
+</html>
