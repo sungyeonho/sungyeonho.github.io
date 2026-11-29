@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+  :root{--bg:#0b0d12;--text:#eef1f7;--muted:#8a93a6;--line:#262c3a;--panel:#141823;
+    --ideas:#5aa9ff;--scripts:#ff8a3d;--voice:#a78bfa;--editing:#34d399;--clips:#f87171;--posting:#facc15;--comments:#f472b6;--kb:#94a3b8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif}
+  #bg{position:absolute;inset:0}
+  .scene{position:absolute;left:90px;right:150px;top:330px;bottom:520px;display:flex;flex-direction:column;justify-content:center;opacity:0}
+  .big{font-size:118px;font-weight:900;line-height:1.12;letter-spacing:-.03em}
+  .mid{font-size:76px;font-weight:800;line-height:1.2;letter-spacing:-.02em}
+  .small{font-size:44px;font-weight:500;color:var(--muted);line-height:1.4}
+  .o{color:var(--scripts)} .y{color:var(--posting)} .b{color:var(--ideas)} .g{color:var(--editing)}
+  .el{opacity:0;will-change:transform,opacity}
+  .quote{border-left:10px solid var(--scripts);padding:26px 34px;background:var(--panel);border-radius:0 26px 26px 0;font-size:60px;font-weight:700;line-height:1.3}
+  .strike{position:relative;display:inline-block}
+  .strike::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:9px;background:var(--clips);transform-origin:left;transform:scaleX(var(--s,0));border-radius:6px}
+  .step{display:flex;align-items:center;gap:28px;padding:20px 0}
+  .dot{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:0 0 40px currentColor}
+  .step .n{font-size:66px;font-weight:800}
+  .step .a{font-size:34px;color:var(--muted);font-family:"DejaVu Sans Mono",monospace;margin-left:auto}
+  .vline{position:absolute;left:22px;width:4px;background:linear-gradient(var(--ideas),var(--posting));border-radius:2px;transform-origin:top}
+  .term{background:#07080c;border:2px solid var(--line);border-radius:28px;padding:40px 44px;font-family:"DejaVu Sans Mono",monospace;font-size:40px;line-height:1.75}
+  .term .bar{display:flex;gap:14px;margin-bottom:22px}.term .bar i{width:22px;height:22px;border-radius:50%;display:block}
+  .term .p{color:var(--editing)} .term .c{color:var(--text)} .term .d{color:var(--muted)}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:34px;padding:44px}
+  .badge{display:inline-block;font-size:34px;font-weight:800;color:#000;background:#ff3b3b;border-radius:12px;padding:8px 18px}
+  .wait{display:inline-block;font-size:34px;color:#fbbf24;background:#2a2210;border-radius:999px;padding:8px 22px;margin-left:16px}
+  .btn{margin-top:36px;display:inline-flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;background:var(--editing);color:#04140c;border-radius:24px;padding:24px 70px}
+  .file{font-family:"DejaVu Sans Mono",monospace;font-size:38px;line-height:1.7}
+  .file .k{color:var(--voice)} .file .s{color:var(--muted)}
+  .tag{font-size:36px;color:var(--muted);font-family:"DejaVu Sans Mono",monospace}
+  .sub{display:inline-block;margin-top:46px;background:#ff3b3b;color:#fff;font-size:64px;font-weight:900;border-radius:22px;padding:22px 60px}
+  #prog{position:absolute;left:0;top:0;height:10px;background:var(--scripts)}
+</style></head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="prog"></div>
+
+<!-- S1 0-3.6 -->
+<section class="scene" id="s1">
+  <div class="big el" id="s1a">AI 직원<br><span class="o">10명</span> 고용함</div>
+  <div class="mid el" id="s1b" style="margin-top:40px">월급은 <span class="y">0원</span></div>
+</section>
+
+<!-- S2 3.6-7.6 -->
+<section class="scene" id="s2">
+  <div class="small el" id="s2a" style="margin-bottom:30px">요즘 도는 그 영상</div>
+  <div class="quote el" id="s2b"><span class="strike" id="s2s">"AI 에이전트 44개가<br>콘텐츠 팀 운영"</span></div>
+  <div class="big el" id="s2c" style="margin-top:56px">직접<br><span class="o">만들어봄</span></div>
+</section>
+
+<!-- S3 7.6-14 -->
+<section class="scene" id="s3">
+  <div class="small el" id="s3t" style="margin-bottom:26px">팀 구성</div>
+  <div style="position:relative">
+    <div class="vline" id="s3l" style="top:44px;height:calc(100% - 88px)"></div>
+    <div class="step el" id="st0"><span class="dot" style="background:var(--ideas);color:var(--ideas)"></span><span class="n">아이디어</span><span class="a">trend</span></div>
+    <div class="step el" id="st1"><span class="dot" style="background:var(--scripts);color:var(--scripts)"></span><span class="n">대본</span><span class="a">script</span></div>
+    <div class="step el" id="st2"><span class="dot" style="background:var(--voice);color:var(--voice)"></span><span class="n">내 말투</span><span class="a">voice</span></div>
+    <div class="step el" id="st3"><span class="dot" style="background:var(--editing);color:var(--editing)"></span><span class="n">편집</span><span class="a">edit</span></div>
+    <div class="step el" id="st4"><span class="dot" style="background:var(--posting);color:var(--posting)"></span><span class="n">게시</span><span class="a">post</span></div>
+  </div>
+</section>
+
+<!-- S4 14-19.6 -->
+<section class="scene" id="s4">
+  <div class="mid el" id="s4t" style="margin-bottom:44px">명령어는 <span class="g">하나</span></div>
+  <div class="term el" id="s4term">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <div><span class="p">❯</span> <span class="c" id="typed"></span><span id="cur">▌</span></div>
+    <div class="el d" id="l0">✓ 아이디어 10개</div>
+    <div class="el d" id="l1">✓ 훅 10개 · 대본 4개</div>
+    <div class="el d" id="l2">✓ 내 말투로 수정</div>
+    <div class="el d" id="l3">✓ 제목·설명·태그</div>
+  </div>
+</section>
+
+<!-- S5 19.6-25.6 -->
+<section class="scene" id="s5">
+  <div class="big el" id="s5a">근데</div>
+  <div class="mid el" id="s5b" style="margin:20px 0 50px">마지막은<br><span class="y">내가 승인</span>해야<br>올라감</div>
+  <div class="card el" id="s5c">
+    <div><span class="badge">YouTube</span><span class="wait">승인 대기</span></div>
+    <div style="font-size:48px;font-weight:700;margin-top:26px;line-height:1.35">AI 에이전트 44개 콘텐츠 팀,<br>직접 만들어봤습니다</div>
+    <div class="btn" id="s5btn">승인 ✓</div>
+  </div>
+</section>
+
+<!-- S6 25.6-31 -->
+<section class="scene" id="s6">
+  <div class="mid el" id="s6a">AI 에이전트의 정체?</div>
+  <div class="big el" id="s6b" style="margin:24px 0 50px">메모장<br><span class="o">파일 한 장</span></div>
+  <div class="card file el" id="s6c">
+    <div class="s">---</div>
+    <div><span class="k">name:</span> hook-writer</div>
+    <div><span class="k">description:</span> 첫 3초 훅 10개</div>
+    <div class="s">---</div>
+    <div>1. 금지어 파일을 읽는다</div>
+    <div>2. 훅 10개를 쓴다</div>
+  </div>
+</section>
+
+<!-- S7 31-35 -->
+<section class="scene" id="s7" style="align-items:flex-start">
+  <div class="mid el" id="s7a">10장 만들면<br>그게 <span class="o">AI 팀</span></div>
+  <div class="small el" id="s7b" style="margin-top:36px">만드는 법은 롱폼에서</div>
+  <div class="sub el" id="s7c">구독 ▶</div>
+</section>
+
+<script>
+const D = 35;
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const prog = (t,a,b)=>clamp((t-a)/(b-a));
+const eo = x=>1-Math.pow(1-x,3);
+const eback = x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function inUp(el,t,a,dur=.45,dist=60){const p=prog(t,a,a+dur);el.style.opacity=eo(p);el.style.transform=`translateY(${(1-eo(p))*dist}px)`}
+function pop(el,t,a,dur=.4){const p=prog(t,a,a+dur);el.style.opacity=clamp(p*2);el.style.transform=`scale(${.6+.4*eback(p)})`}
+const SC=[["s1",0,3.6],["s2",3.6,7.6],["s3",7.6,14],["s4",14,19.6],["s5",19.6,25.6],["s6",25.6,31],["s7",31,35.2]];
+const ctx=$("bg").getContext("2d");
+const COLS=["#5aa9ff","#ff8a3d","#a78bfa","#34d399","#f87171","#facc15","#f472b6","#94a3b8"];
+let seed=3;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const P=[...Array(70)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:rnd()*3+1,c:COLS[Math.floor(rnd()*8)],v:rnd()*20+8,ph:rnd()*6}));
+function bg(t){
+  ctx.fillStyle="#0b0d12";ctx.fillRect(0,0,1080,1920);
+  const g=ctx.createRadialGradient(900,300,0,900,300,900);g.addColorStop(0,"rgba(255,138,61,.10)");g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);
+  const g2=ctx.createRadialGradient(150,1500,0,150,1500,800);g2.addColorStop(0,"rgba(90,169,255,.08)");g2.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g2;ctx.fillRect(0,0,1080,1920);
+  for(const p of P){const y=(p.y-t*p.v+1920*4)%1920;ctx.globalAlpha=.25+.25*Math.sin(t*1.5+p.ph);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,y,p.r,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+}
+window.renderAt=function(t){
+  bg(t);
+  $("prog").style.width=(t/D*100)+"%";
+  for(const [id,a,b] of SC){const s=$(id);const fi=prog(t,a,a+.25),fo=1-prog(t,b-.25,b);s.style.opacity=Math.min(fi,fo);s.style.transform=`translateY(${(1-fo)*-40}px)`}
+  // S1
+  pop($("s1a"),t,.1,.5); inUp($("s1b"),t,1.3);
+  // S2
+  inUp($("s2a"),t,3.75); inUp($("s2b"),t,4.0); $("s2s").style.setProperty("--s",eo(prog(t,5.2,5.6))); pop($("s2c"),t,5.8,.45);
+  // S3
+  inUp($("s3t"),t,7.7); $("s3l").style.transform=`scaleY(${eo(prog(t,8.0,12.2))})`;
+  for(let i=0;i<5;i++) inUp($("st"+i),t,8.0+i*.9,.4,40);
+  // S4
+  inUp($("s4t"),t,14.1); inUp($("s4term"),t,14.4);
+  const cmd="/daily";const n=Math.floor(clamp((t-15.0)/.6)*cmd.length);$("typed").textContent=cmd.slice(0,n);
+  $("cur").style.opacity=(Math.floor(t*2.5)%2)?0:1;
+  for(let i=0;i<4;i++) inUp($("l"+i),t,16.0+i*.75,.3,20);
+  // S5
+  pop($("s5a"),t,19.7,.4); inUp($("s5b"),t,20.5); inUp($("s5c"),t,21.8);
+  const bp=prog(t,23.8,24.3);$("s5btn").style.transform=`scale(${1-.12*Math.sin(bp*Math.PI)})`;
+  $("s5btn").style.filter=t>24.1?"brightness(1.25)":"none";
+  // S6
+  inUp($("s6a"),t,25.7); pop($("s6b"),t,26.6,.45); inUp($("s6c"),t,27.8);
+  // S7
+  inUp($("s7a"),t,31.1); inUp($("s7b"),t,32.0); pop($("s7c"),t,32.7,.45);
+};
+renderAt(0);
+</script>
+</body></html>

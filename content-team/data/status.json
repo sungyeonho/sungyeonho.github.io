@@ -1,19 +1,74 @@
 {
-  "sample": true,
-  "updated": "2026-11-29T07:30:00+09:00",
-  "today": { "ideas": 10, "scripts": 3, "edits": 2, "clips": 6, "posts": 3, "replies": 24 },
+  "sample": false,
+  "updated": "2026-11-29T16:45:00+09:00",
+  "today": {
+    "ideas": 10,
+    "scripts": 4,
+    "edits": 1,
+    "clips": 1,
+    "posts": 2,
+    "replies": 0
+  },
   "log": [
-    { "time": "07:30", "agent": "platform-packager", "task": "릴스·틱톡·쇼츠 캡션 3세트 작성", "status": "waiting" },
-    { "time": "07:22", "agent": "edit-planner", "task": "숏폼 편집 지시서 2개", "status": "done" },
-    { "time": "07:15", "agent": "voice-keeper", "task": "대본 3개 말투 수정 (금지어 4곳)", "status": "done" },
-    { "time": "07:08", "agent": "script-writer", "task": "숏폼 대본 3개 작성", "status": "done" },
-    { "time": "07:00", "agent": "hook-writer", "task": "훅 30개 작성, 추천 9개", "status": "done" },
-    { "time": "06:45", "agent": "clip-finder", "task": "롱폼 1개에서 클립 6개 발견", "status": "done" },
-    { "time": "06:20", "agent": "trend-finder", "task": "아이디어 10개, ⭐ 3개 선정", "status": "done" }
+    {
+      "time": "16:45",
+      "agent": "scheduler",
+      "task": "주간 게시 일정표 작성",
+      "status": "done"
+    },
+    {
+      "time": "16:44",
+      "agent": "platform-packager",
+      "task": "유튜브 쇼츠·롱폼 제목/설명/태그",
+      "status": "waiting"
+    },
+    {
+      "time": "16:42",
+      "agent": "edit-planner",
+      "task": "롱폼 썸네일 1280×720 제작",
+      "status": "done"
+    },
+    {
+      "time": "16:41",
+      "agent": "edit-planner",
+      "task": "쇼츠 A 35초 영상 렌더링",
+      "status": "done"
+    },
+    {
+      "time": "16:33",
+      "agent": "voice-keeper",
+      "task": "롱폼·쇼츠 대본 말투 수정 (4곳)",
+      "status": "done"
+    },
+    {
+      "time": "16:32",
+      "agent": "script-writer",
+      "task": "롱폼 8분 대본 + 쇼츠 대본 3개",
+      "status": "done"
+    },
+    {
+      "time": "16:30",
+      "agent": "hook-writer",
+      "task": "훅 10개, 추천 3개",
+      "status": "done"
+    },
+    {
+      "time": "16:28",
+      "agent": "trend-finder",
+      "task": "아이디어 10개, ⭐ 3개 선정",
+      "status": "done"
+    }
   ],
   "approvals": [
-    { "title": "이 기능 모르면 매일 1시간 버려요", "platform": "tiktok", "file": "pipeline/posts/example.md" },
-    { "title": "이 기능 모르면 매일 1시간 버려요", "platform": "instagram", "file": "pipeline/posts/example.md" },
-    { "title": "이 기능 모르면 매일 1시간 버려요", "platform": "youtube", "file": "pipeline/posts/example.md" }
+    {
+      "title": "쇼츠: AI 직원 10명 고용했습니다 (바로 업로드 가능)",
+      "platform": "youtube",
+      "file": "pipeline/posts/2026-11-29-youtube.md"
+    },
+    {
+      "title": "롱폼: AI 에이전트 44개 팀 직접 만들어봄 (촬영 필요)",
+      "platform": "youtube",
+      "file": "pipeline/posts/2026-11-29-youtube.md"
+    }
   ]
 }
