@@ -1,0 +1,321 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>콘텐츠 스튜디오</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, a creator's control room
+   IDEA a production studio: the AI team on a rail, the phone-sized Shorts monitor always live
+   PICTURE the 9:16 preview monitor rendering the actual video frames
+   COLOUR night ground #0b0d12, ink #eef1f7, orange #ff8a3d leads, team colours mark agents
+   TYPE Noto Sans KR 900 display + Noto Sans KR text
+   LAYOUT laptop: steps rail on top, controls left, sticky monitor right; phone: monitor, then controls */
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#12151d;--panel2:#181c27;--line:#262c3a;--ink:#eef1f7;--muted:#9099ad;--dim:#5d6578;--acc:#ff8a3d;--ok:#34d399;--warn:#fbbf24;--yt:#ff3b3b;
+--ideas:#5aa9ff;--scripts:#ff8a3d;--voice:#a78bfa;--editing:#34d399;--clips:#f87171;--posting:#facc15}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px,env(safe-area-inset-left,0px))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.chip.on{color:var(--ink);border-color:var(--yt)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;color:var(--muted);font:inherit;cursor:pointer;min-height:64px}
+.step b{display:block;color:var(--ink);font-size:15px}
+.step small{font-size:12px}
+.step.cur{border-color:var(--acc);background:var(--panel2)}
+.step.done b::after{content:" ✓";color:var(--ok)}
+.main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) 380px}.mon{position:sticky;top:12px;align-self:start}}
+@media(max-width:899px){.mon{order:-1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.card p.lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:52px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--acc);color:#1a0d02}
+button.btn.sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+button.btn:disabled{opacity:.5;cursor:default}
+button.btn:active{transform:translateY(1px)}
+.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}
+.status.err{color:#f87171}
+.ideas{display:grid;gap:8px;margin-top:14px}
+.idea{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.idea.sel{border-color:var(--acc)}
+.idea .t{font-weight:700}
+.idea .a{font-size:13px;color:var(--muted)}
+.idea .f{font-size:11px;color:var(--dim);margin-top:4px}
+.scene{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.scene .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scene .hd select{width:auto;padding:6px 8px;font-size:14px}
+.scene .hd input{width:78px;padding:6px 8px;font-size:14px}
+.scene .hd .n{font-weight:900;color:var(--acc);width:22px}
+.scene .hd .x{margin-left:auto;background:none;border:0;color:var(--dim);font-size:20px;cursor:pointer;min-width:44px;min-height:36px}
+.scene.on{border-color:var(--acc)}
+.hint{font-size:12px;color:var(--dim);margin-top:6px}
+.mon .screen{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:6px solid #1d2230;background:#000}
+@media(max-width:899px){.mon .screen{max-width:min(260px,50vw)}}
+@media(max-width:600px){.steps{gap:6px}.step{padding:8px;min-height:48px;text-align:center}.step b{font-size:13px;white-space:nowrap}.step small{display:none}}
+.mon canvas{width:100%;height:100%;display:block}
+.mon video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.tl{height:6px;background:var(--line);border-radius:3px;margin:12px auto 0;max-width:340px;position:relative;cursor:pointer}
+.tl i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:3px}
+.mon .row{justify-content:center;margin-top:10px}
+.mon .meta{text-align:center;font-size:12px;color:var(--dim);margin-top:6px}
+.team{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+.ag{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);display:inline-flex;gap:5px;align-items:center}
+.ag.on{color:var(--ink)}
+.ag.busy{border-color:currentColor;animation:bl 1s ease-in-out infinite}
+@keyframes bl{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.ag.busy{animation:none}}
+.pkg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:4px 0 6px}
+.copy{font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer;min-height:32px}
+.check li{margin:4px 0;color:var(--muted);font-size:14px}
+.note{font-size:13px;color:var(--warn);background:#2a2210;border:1px solid #4a3a12;border-radius:10px;padding:8px 12px;margin-top:12px}
+.sample{font-size:12px;color:var(--dim)}
+a{color:var(--ideas)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>콘텐츠 스튜디오</h1>
+    <div class="chips"><span class="chip on"><span class="dot" style="background:var(--yt)"></span>YouTube 쇼츠</span><span class="chip">Instagram 곧</span><span class="chip">TikTok 곧</span></div>
+  </header>
+
+  <nav class="steps" id="steps">
+    <button class="step" data-s="0"><b>1 아이디어</b><small>trend-finder</small></button>
+    <button class="step" data-s="1"><b>2 대본·장면</b><small>hook · script · voice</small></button>
+    <button class="step" data-s="2"><b>3 영상</b><small>edit-planner</small></button>
+    <button class="step" data-s="3"><b>4 업로드</b><small>platform-packager</small></button>
+  </nav>
+
+  <div class="main">
+    <section id="panel"></section>
+
+    <aside class="card mon">
+      <div class="screen"><canvas id="cv" width="1080" height="1920"></canvas><video id="out" hidden playsinline controls></video></div>
+      <div class="tl" id="tl"><i id="tlbar"></i></div>
+      <div class="row">
+        <button class="btn sec" id="play">▶ 미리보기</button>
+        <button class="btn sec" id="music" aria-pressed="true">♪ 음악 켬</button>
+      </div>
+      <div class="meta" id="meta"></div>
+      <div class="team" id="team"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const AGENTS=[["trend-finder","var(--ideas)"],["hook-writer","var(--scripts)"],["script-writer","var(--scripts)"],["voice-keeper","var(--voice)"],["edit-planner","var(--editing)"],["platform-packager","var(--posting)"]];
+const TYPES={big:"큰 글씨",quote:"인용 카드",list:"목록",terminal:"터미널",cta:"마무리·구독"};
+const COLS=["#5aa9ff","#ff8a3d","#a78bfa","#34d399","#f87171","#facc15","#f472b6"];
+const EXAMPLE={
+  topic:"AI 도구·AI 에이전트로 일 줄이기",audience:"AI에 관심 있는 20~30대 입문자",
+  ideas:[
+    {title:"\"AI 에이전트 44개 팀\" 직접 만들어봤습니다",angle:"바이럴 릴스를 실제로 재현해서 되는 것과 안 되는 것을 솔직하게",format:"쇼츠+롱폼",star:true},
+    {title:"AI 홍보 영상 속 작은 글씨부터 보세요",angle:"'예시 숫자' 같은 문구로 과장 구별하는 법",format:"쇼츠",star:true},
+    {title:"AI 에이전트의 정체는 메모장 한 장",angle:"어려워 보이는 개념을 파일 하나로 설명",format:"쇼츠",star:true}],
+  pick:0,
+  hooks:["AI 직원 10명 고용함. 월급은 0원","그 릴스, 작은 글씨 보셨어요?","AI 에이전트, 알고 보면 메모장 한 장"],
+  scenes:[
+    {type:"big",lines:["AI 직원","*10명* 고용함","월급은 *0원*"],dur:3.6},
+    {type:"quote",lines:["요즘 도는 그 영상","\"AI 에이전트 44개가 콘텐츠 팀 운영\"","직접 *만들어봄*"],dur:4},
+    {type:"list",lines:["아이디어","대본","내 말투","편집","게시"],dur:6},
+    {type:"terminal",lines:["/daily","아이디어 10개","훅 10개 · 대본 4개","내 말투로 수정","제목·설명·태그"],dur:5.5},
+    {type:"big",lines:["근데","마지막은","*내가 승인*해야 올라감"],dur:5},
+    {type:"big",lines:["AI 에이전트의 정체?","메모장","*파일 한 장*"],dur:5},
+    {type:"cta",lines:["10장 만들면 그게 *AI 팀*","만드는 법은 롱폼에서"],dur:4.5}],
+  yt:{title:"AI 직원 10명 고용했습니다 (월급 0원) #shorts",description:"\"AI 에이전트 44개가 콘텐츠 팀 운영\" 그 영상, 직접 만들어봤어요.\n아이디어 → 대본 → 내 말투 → 편집 → 게시까지 AI가 나눠서 하고, 마지막 업로드는 제가 승인해야 올라가요.\n\nAI한테 시켜보고 싶은 거 댓글로 남겨주세요!\n\n#AI #AI에이전트 #ClaudeCode #shorts",tags:["AI","AI 에이전트","Claude Code","유튜브 자동화","AI 도구","쇼츠"]},
+  example:true
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let P; try{P=JSON.parse(localStorage.getItem("studio-p")||"null")}catch(e){}
+if(!P||!Array.isArray(P.scenes)) P=JSON.parse(JSON.stringify(EXAMPLE));
+let step=P.example?1:0, sample=null, downloads=null, busy={}, doneAg=new Set(P.example?AGENTS.slice(0,4).map(a=>a[0]):[]);
+const save=()=>{try{localStorage.setItem("studio-p",JSON.stringify(P))}catch(e){}};
+const total=()=>P.scenes.reduce((s,x)=>s+(+x.dur||4),0);
+
+/* ---------- team chips ---------- */
+function team(){ $("team").innerHTML=AGENTS.map(([n,c])=>`<span class="ag ${doneAg.has(n)?"on":""} ${busy[n]?"busy":""}" style="color:${c}"><span class="dot" style="background:${c}"></span><span style="color:var(--ink)">${n}</span></span>`).join(""); }
+function setBusy(names,on){names.forEach(n=>{busy[n]=on;if(!on)doneAg.add(n)});team()}
+
+/* ---------- canvas renderer ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d");
+let seed=3;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const PT=[...Array(70)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:rnd()*3+1,c:COLS[Math.floor(rnd()*7)],v:rnd()*20+8,ph:rnd()*6}));
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=x=>1-Math.pow(1-x,3), eb=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const F=(w,s)=>`${w} ${s}px "Noto Sans KR",sans-serif`;
+function segs(line){const out=[];String(line).split(/(\*[^*]+\*)/).forEach(p=>{if(!p)return;const h=/^\*.*\*$/.test(p);out.push({t:h?p.slice(1,-1):p,h})});return out}
+function wrap(line,size,weight,maxW){ctx.font=F(weight,size);const toks=[];segs(line).forEach(s=>s.t.split(/(\s+)/).forEach(w=>{if(w)toks.push({t:w,h:s.h})}));
+  const rows=[];let cur=[],w=0;
+  for(const tk of toks){let tw=ctx.measureText(tk.t).width;
+    if(w+tw>maxW&&cur.length&&!/^\s+$/.test(tk.t)){rows.push(cur);cur=[];w=0;}
+    if(tw>maxW){for(const ch of tk.t){const cw=ctx.measureText(ch).width;if(w+cw>maxW&&cur.length){rows.push(cur);cur=[];w=0}cur.push({t:ch,h:tk.h});w+=cw}continue}
+    if(!(cur.length===0&&/^\s+$/.test(tk.t))){cur.push(tk);w+=tw}}
+  if(cur.length)rows.push(cur);return rows}
+function drawRows(rows,x,y,size,weight,color,acc,align){ctx.font=F(weight,size);ctx.textBaseline="top";
+  rows.forEach((r,i)=>{const W=r.reduce((s,k)=>s+ctx.measureText(k.t).width,0);let cx=align==="center"?x-W/2:x;
+    r.forEach(k=>{ctx.fillStyle=k.h?acc:color;ctx.fillText(k.t,cx,y+i*size*1.18);cx+=ctx.measureText(k.t).width})});
+  return rows.length*size*1.18}
+function bg(t){ctx.fillStyle="#0b0d12";ctx.fillRect(0,0,1080,1920);
+  let g=ctx.createRadialGradient(900,300,0,900,300,900);g.addColorStop(0,"rgba(255,138,61,.12)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);
+  g=ctx.createRadialGradient(150,1500,0,150,1500,800);g.addColorStop(0,"rgba(90,169,255,.09)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);
+  for(const p of PT){const y=(p.y-t*p.v+7680)%1920;ctx.globalAlpha=.25+.25*Math.sin(t*1.5+p.ph);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function anim(lt,a,d=.45){const p=cl((lt-a)/d);return{o:eo(p),dy:(1-eo(p))*50}}
+const X=90,TOP=360,MW=840,ACC="#ff8a3d";
+function scene(s,lt,dur){const L=(s.lines||[]).filter(x=>String(x).trim());
+  const fade=Math.min(cl(lt/.25),cl((dur-lt)/.25));ctx.globalAlpha=fade;
+  if(s.type==="big"){let y=TOP+80;L.forEach((ln,i)=>{const a=anim(lt,.15+i*.55),size=i===0&&L.length>2?92:112;const rows=wrap(ln,size,900,MW);
+      ctx.save();ctx.globalAlpha=fade*a.o;y+=drawRows(rows,X,y+a.dy,size,900,"#eef1f7",i===L.length-1?"#facc15":ACC)+24;ctx.restore()})}
+  else if(s.type==="quote"){let y=TOP+40;const [k,q,...rest]=L;
+    if(k){const a=anim(lt,.1);ctx.save();ctx.globalAlpha=fade*a.o;y+=drawRows(wrap(k,44,500,MW),X,y+a.dy,44,500,"#9099ad",ACC)+30;ctx.restore()}
+    if(q){const a=anim(lt,.4),rows=wrap(q,60,700,MW-90),h=rows.length*60*1.18+56;ctx.save();ctx.globalAlpha=fade*a.o;
+      ctx.fillStyle="#141823";rr(X,y+a.dy,MW,h,26);ctx.fill();ctx.fillStyle=ACC;ctx.fillRect(X,y+a.dy,10,h);
+      drawRows(rows,X+46,y+28+a.dy,60,700,"#eef1f7",ACC);
+      const sp=eo(cl((lt-1.6)/.4));if(sp>0&&rest.length){ctx.fillStyle="#f87171";ctx.fillRect(X+40,y+a.dy+h/2-4,(MW-80)*sp,8)}
+      ctx.restore();y+=h+56}
+    rest.forEach((ln,i)=>{const p=cl((lt-2.1-i*.4)/.45);ctx.save();ctx.globalAlpha=fade*cl(p*2);const sc=.6+.4*eb(p);ctx.translate(X,y);ctx.scale(sc,sc);
+      y+=drawRows(wrap(ln,112,900,MW),0,0,112,900,"#eef1f7",ACC)*sc+10;ctx.restore()})}
+  else if(s.type==="list"){const n=L.length,gap=Math.min(150,900/Math.max(n,1)),y0=TOP+60;
+    ctx.save();ctx.strokeStyle=ACC;ctx.globalAlpha=fade*.6;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X+23,y0+40);ctx.lineTo(X+23,y0+40+(n-1)*gap*eo(cl((lt-.3)/(n*.7))));ctx.stroke();ctx.restore();
+    L.forEach((ln,i)=>{const a=anim(lt,.3+i*.7,.4),c=COLS[i%COLS.length],y=y0+i*gap;ctx.save();ctx.globalAlpha=fade*a.o;
+      ctx.shadowColor=c;ctx.shadowBlur=30;ctx.fillStyle=c;ctx.beginPath();ctx.arc(X+23,y+40+a.dy,23,0,7);ctx.fill();ctx.shadowBlur=0;
+      drawRows(wrap(ln,66,800,MW-90).slice(0,1),X+80,y+2+a.dy,66,800,"#eef1f7",ACC);ctx.restore()})}
+  else if(s.type==="terminal"){const [cmd,...out]=L,y=TOP+60,a=anim(lt,.1),h=140+out.length*72;ctx.save();ctx.globalAlpha=fade*a.o;
+    ctx.fillStyle="#07080c";ctx.strokeStyle="#262c3a";ctx.lineWidth=3;rr(X,y+a.dy,MW,h,28);ctx.fill();ctx.stroke();
+    ["#ff5f57","#febc2e","#28c840"].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(X+50+i*36,y+44+a.dy,11,0,7);ctx.fill()});
+    ctx.font='42px "DejaVu Sans Mono",monospace';ctx.textBaseline="top";const typed=String(cmd||"").slice(0,Math.floor(cl((lt-.6)/.6)*String(cmd||"").length));
+    ctx.fillStyle="#34d399";ctx.fillText("❯",X+44,y+84+a.dy);ctx.fillStyle="#eef1f7";ctx.fillText(typed+(Math.floor(lt*2.5)%2?"":"▌"),X+90,y+84+a.dy);
+    ctx.font=F(500,40);out.forEach((ln,i)=>{const b=anim(lt,1.5+i*.6,.3);ctx.globalAlpha=fade*a.o*b.o;ctx.fillStyle="#9099ad";ctx.fillText("✓ "+String(ln).replace(/\*/g,""),X+44,y+156+i*72+b.dy*.4)});ctx.restore()}
+  else{let y=TOP+120;L.forEach((ln,i)=>{const a=anim(lt,.1+i*.6);ctx.save();ctx.globalAlpha=fade*a.o;const size=i===0?84:46,w=i===0?800:500;
+      y+=drawRows(wrap(ln,size,w,MW),X,y+a.dy,size,w,i===0?"#eef1f7":"#9099ad",ACC)+30;ctx.restore()});
+    const p=cl((lt-.4-L.length*.6)/.45);ctx.save();ctx.globalAlpha=fade*cl(p*2);ctx.translate(X,y+20);const sc=.6+.4*eb(p);ctx.scale(sc,sc);
+    ctx.fillStyle="#ff3b3b";rr(0,0,380,120,24);ctx.fill();ctx.fillStyle="#fff";ctx.font=F(900,62);ctx.textBaseline="middle";ctx.fillText("구독 ▶",70,62);ctx.restore()}
+  ctx.globalAlpha=1}
+function draw(t){bg(t);const T=total();ctx.fillStyle=ACC;ctx.fillRect(0,0,1080*cl(t/T),10);
+  let a=0;for(let i=0;i<P.scenes.length;i++){const s=P.scenes[i],d=+s.dur||4;if(t<a+d||i===P.scenes.length-1){scene(s,t-a,d);curScene=i;break}a+=d}
+  $("tlbar").style.width=cl(t/T)*100+"%";$("meta").textContent=`${t.toFixed(1)}초 / ${T.toFixed(1)}초 · 장면 ${curScene+1}/${P.scenes.length} · 1080×1920`}
+let curScene=0,playing=false,t0=0,tNow=0,raf=0;
+
+/* ---------- audio bed ---------- */
+let musicOn=true;
+function beat(ac,dest,start,dur){const master=ac.createGain();master.gain.value=.35;master.connect(dest);
+  for(let t=0;t<dur;t+=.5){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,start+t);o.frequency.exponentialRampToValueAtTime(45,start+t+.12);
+    g.gain.setValueAtTime(.9,start+t);g.gain.exponentialRampToValueAtTime(.001,start+t+.35);o.connect(g);g.connect(master);o.start(start+t);o.stop(start+t+.4)}
+  [220,261.63,329.63].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.05,start+.6);
+    g.gain.setValueAtTime(.05,start+dur-1.5);g.gain.linearRampToValueAtTime(0,start+dur);o.connect(g);g.connect(master);o.start(start);o.stop(start+dur)});
+  return master}
+let pac=null;
+function play(from){stop();playing=true;t0=performance.now()-from*1000;$("play").textContent="❚❚ 정지";$("out").hidden=true;
+  if(musicOn){try{pac=new AudioContext();beat(pac,pac.destination,pac.currentTime,total()-from)}catch(e){}}
+  const tick=()=>{tNow=(performance.now()-t0)/1000;if(tNow>=total()){tNow=total();draw(tNow-.001);stop();return}draw(tNow);raf=requestAnimationFrame(tick)};tick()}
+function stop(){playing=false;cancelAnimationFrame(raf);$("play").textContent="▶ 미리보기";if(pac){pac.close().catch(()=>{});pac=null}}
+$("play").onclick=()=>playing?stop():play(tNow>=total()-.05?0:tNow);
+$("music").onclick=()=>{musicOn=!musicOn;$("music").textContent=musicOn?"♪ 음악 켬":"♪ 음악 끔";$("music").setAttribute("aria-pressed",musicOn)};
+$("tl").onclick=e=>{const r=$("tl").getBoundingClientRect();tNow=cl((e.clientX-r.left)/r.width)*total();stop();$("out").hidden=true;draw(tNow)};
+
+/* ---------- AI ---------- */
+function aiErr(e){return e?.code==="not_granted"?"Claude 사용을 허용하지 않아서 AI 기능이 꺼졌어요. 예시와 직접 편집은 계속 쓸 수 있어요."
+  :e?.code==="rate_limited"?"요청이 많아요. 잠시 후 다시 눌러주세요.":"AI 응답을 받지 못했어요. 다시 시도해 주세요."}
+const RULES=`규칙: 한국어, 친근한 존댓말, 짧은 문장. 금지: "알아보겠습니다", "다양한", "혁신적인", "레전드", 과장된 수익 보장, 확인 안 된 숫자. AI 홍보성 과장 대신 솔직한 톤.`;
+async function genIdeas(btn){const st=$("st0");if(!sample){st.textContent="이 화면에서는 AI를 쓸 수 없어요. 아래 예시로 진행할 수 있어요.";return}
+  btn.disabled=true;st.className="status";st.textContent="trend-finder가 아이디어를 고르는 중… (보통 10~40초)";setBusy(["trend-finder"],true);
+  try{const r=await sample.json(`너는 유튜브 쇼츠 기획자다. 채널 주제: ${P.topic}\n타깃: ${P.audience}\n${RULES}\n이 채널이 이번 주에 찍을 쇼츠 아이디어 6개를 제안해라. 지금 사람들이 궁금해할 각도, 30~60초 안에 전달 가능한 것. 가장 좋은 3개에 star:true.\nJSON만 출력: {"ideas":[{"title":"가제(30자 이내)","angle":"왜 지금 볼까 한 줄","format":"쇼츠","star":true}]}`);
+    const ideas=(r?.ideas||[]).filter(i=>i&&i.title).slice(0,8).map(i=>({title:String(i.title).slice(0,80),angle:String(i.angle||"").slice(0,140),format:String(i.format||"쇼츠").slice(0,20),star:!!i.star}));
+    if(!ideas.length)throw{};P.ideas=ideas;P.pick=0;P.example=false;save();st.textContent="아이디어를 골라서 다음 단계로 가세요."}
+  catch(e){st.className="status err";st.textContent=aiErr(e)}finally{btn.disabled=false;setBusy(["trend-finder"],false);render()}}
+async function genScript(btn){const st=$("st1"),idea=P.ideas[P.pick];if(!sample){st.textContent="이 화면에서는 AI를 쓸 수 없어요. 장면을 직접 고쳐서 쓰세요.";return}
+  btn.disabled=true;st.className="status";st.textContent="hook-writer → script-writer → voice-keeper 작업 중… (보통 20~60초)";setBusy(["hook-writer","script-writer","voice-keeper"],true);
+  try{const r=await sample.json(`너는 유튜브 쇼츠 작가 팀(훅 작가, 대본 작가, 말투 편집자)이다.\n채널 주제: ${P.topic}\n타깃: ${P.audience}\n영상 아이디어: ${idea.title} — ${idea.angle}\n${RULES}\n얼굴 없이 자막 모션그래픽만으로 된 30~40초 세로 쇼츠를 만든다. 장면 6~8개.\n장면 type은 다음 중 하나: big(큰 글씨 1~3줄), quote(첫 줄 작은 소개, 둘째 줄 인용문, 셋째 줄 큰 반전 문장), list(항목 3~5개, 각 10자 이내), terminal(첫 줄은 명령어, 나머지는 결과 2~4줄), cta(첫 줄 마무리 한 문장, 둘째 줄 작은 안내; 구독 버튼은 자동).\n각 줄은 18자 이내. 강조할 단어는 *별표*로 감싼다(줄마다 최대 1개). 첫 장면은 가장 강한 훅(big), 마지막은 cta. dur는 초(3~6).\n또 유튜브 업로드용 제목(#shorts 포함, 50자 이내), 설명(3~5줄 + 해시태그 4개), 태그 6~10개, 훅 후보 3개를 써라.\nJSON만 출력: {"hooks":["..."],"scenes":[{"type":"big","lines":["..."],"dur":4}],"yt":{"title":"...","description":"...","tags":["..."]}}`,{modelTier:"default"});
+    const sc=(r?.scenes||[]).filter(s=>s&&Array.isArray(s.lines)).slice(0,10).map(s=>({type:TYPES[s.type]?s.type:"big",lines:s.lines.slice(0,6).map(x=>String(x).slice(0,60)),dur:cl(+s.dur||4,2,8)}));
+    if(sc.length<2)throw{};P.scenes=sc;P.hooks=(r.hooks||[]).slice(0,3).map(String);
+    P.yt={title:String(r.yt?.title||idea.title).slice(0,100),description:String(r.yt?.description||"").slice(0,2000),tags:(r.yt?.tags||[]).slice(0,15).map(String)};
+    P.example=false;save();tNow=0;st.textContent="장면이 준비됐어요. 오른쪽에서 미리보고 고치세요."}
+  catch(e){st.className="status err";st.textContent=aiErr(e)}finally{btn.disabled=false;setBusy(["hook-writer","script-writer","voice-keeper"],false);render();draw(0)}}
+
+/* ---------- record ---------- */
+let lastBlob=null,lastExt="webm";
+async function record(btn){const st=$("st2");stop();
+  if(!cv.captureStream||!window.MediaRecorder){st.className="status err";st.textContent="이 브라우저는 영상 녹화를 지원하지 않아요. 크롬에서 열어주세요.";return}
+  const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"];const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+  lastExt=mime.includes("mp4")?"mp4":"webm";btn.disabled=true;setBusy(["edit-planner"],true);
+  const vs=cv.captureStream(30);let ac=null;const tracks=[...vs.getVideoTracks()];
+  if(musicOn){try{ac=new AudioContext();const d=ac.createMediaStreamDestination();beat(ac,d,ac.currentTime+.05,total());tracks.push(...d.stream.getAudioTracks())}catch(e){}}
+  const rec=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:8e6}:{});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const T=total(),start=performance.now();
+  rec.onstop=()=>{lastBlob=new Blob(chunks,{type:rec.mimeType||mime||"video/webm"});if(ac)ac.close().catch(()=>{});
+    const v=$("out");v.src=URL.createObjectURL(lastBlob);v.hidden=false;btn.disabled=false;setBusy(["edit-planner"],false);
+    st.className="status";st.textContent=`완성! ${(lastBlob.size/1048576).toFixed(1)}MB · ${lastExt.toUpperCase()}. 저장 후 4단계에서 업로드하세요.`;$("savebtn").hidden=false};
+  rec.start(250);
+  const tick=()=>{const t=(performance.now()-start)/1000;if(t>=T){draw(T-.001);setTimeout(()=>rec.stop(),150);return}draw(t);st.textContent=`녹화 중… ${t.toFixed(0)} / ${T.toFixed(0)}초 (이 화면을 켜두세요)`;requestAnimationFrame(tick)};tick()}
+async function saveVid(){const st=$("st2");if(!lastBlob)return;if(!downloads){st.className="status err";st.textContent="이 화면에서는 파일 저장을 할 수 없어요. 영상 위에서 길게 눌러 저장해 보세요.";return}
+  try{await downloads.save({filename:`shorts-${new Date().toISOString().slice(0,10)}.${lastExt}`,data:lastBlob});st.className="status";st.textContent="저장했어요. 4단계에서 제목·설명을 복사해 업로드하세요."}
+  catch(e){st.className="status err";st.textContent=e?.code==="declined"?"저장을 취소했어요.":e?.code==="host_unavailable"?"이 앱에서는 저장이 안 돼요. 브라우저나 컴퓨터에서 열어주세요.":"저장하지 못했어요."}}
+
+/* ---------- panels ---------- */
+function panel0(){return `<div class="card"><h2>무엇을 찍을까요?</h2><p class="lead">채널 주제와 타깃을 적으면 trend-finder가 쇼츠 아이디어를 뽑아요.</p>
+  <label for="topic">채널 주제</label><input id="topic" value="${esc(P.topic)}">
+  <label for="aud">타깃 시청자</label><input id="aud" value="${esc(P.audience)}">
+  <div class="row" style="margin-top:12px"><button class="btn" id="gi">아이디어 뽑기</button><button class="btn sec" id="next0">이 아이디어로 다음 →</button></div>
+  <div class="status" id="st0"></div>
+  <div class="ideas">${P.ideas.map((i,k)=>`<button class="idea ${k===P.pick?"sel":""}" data-k="${k}"><div class="t">${i.star?"⭐ ":""}${esc(i.title)}</div><div class="a">${esc(i.angle)}</div><div class="f">${esc(i.format)}</div></button>`).join("")}</div>
+  ${P.example?`<p class="sample" style="margin-top:10px">지금 목록은 예시예요.</p>`:""}</div>`}
+function panel1(){const idea=P.ideas[P.pick]||{};return `<div class="card"><h2>대본과 장면</h2><p class="lead">${esc(idea.title||"")}</p>
+  <div class="row"><button class="btn" id="gs">AI로 대본·장면 만들기</button><button class="btn sec" id="add">+ 장면</button><button class="btn sec" id="next1">영상 만들기 →</button></div>
+  <div class="status" id="st1"></div>
+  ${P.hooks?.length?`<label>훅 후보</label><div class="pkg">${P.hooks.map(h=>"· "+esc(h)).join("\n")}</div>`:""}
+  ${P.scenes.map((s,i)=>`<div class="scene ${i===curScene?"on":""}" data-i="${i}"><div class="hd"><span class="n">${i+1}</span>
+    <select data-f="type" aria-label="장면 종류">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===s.type?"selected":""}>${v}</option>`).join("")}</select>
+    <input data-f="dur" type="number" min="2" max="8" step=".5" value="${+s.dur||4}" aria-label="길이(초)"><span class="sample">초</span>
+    <button class="sec copy" data-go="${i}">보기</button><button class="x" data-del="${i}" aria-label="장면 삭제">×</button></div>
+    <textarea data-f="lines" rows="${Math.max(2,s.lines.length)}" aria-label="장면 문장">${esc(s.lines.join("\n"))}</textarea></div>`).join("")}
+  <p class="hint">한 줄에 한 문장. *별표*로 감싼 단어는 주황색으로 강조돼요.</p>
+  ${P.example?`<p class="sample">지금 장면은 예시예요. 고치거나 AI로 새로 만드세요.</p>`:""}</div>`}
+function panel2(){return `<div class="card"><h2>영상 만들기</h2><p class="lead">오른쪽 화면을 그대로 녹화해서 1080×1920 쇼츠 파일로 만들어요. 길이 ${total().toFixed(0)}초.</p>
+  <div class="row"><button class="btn" id="rec">● 영상 렌더링</button><button class="btn sec" id="savebtn" ${lastBlob?"":"hidden"}>↓ 휴대폰/PC에 저장</button><button class="btn sec" id="next2">업로드 준비 →</button></div>
+  <div class="status" id="st2"></div>
+  <ul class="check"><li>녹화는 실제 길이만큼 걸려요. 그동안 이 화면을 켜두세요.</li><li>음악은 직접 만든 비트라 저작권 걱정이 없어요. 유튜브 앱에서 다른 사운드로 바꿔도 돼요.</li><li>크롬은 MP4로, 일부 브라우저는 WebM으로 저장돼요. 둘 다 유튜브에 올릴 수 있어요.</li></ul></div>`}
+function panel3(){const y=P.yt||{};return `<div class="card"><h2>유튜브 업로드</h2><p class="lead">platform-packager가 쓴 내용이에요. 복사해서 붙여넣으세요.</p>
+  <div class="row" style="justify-content:space-between"><label style="margin:0">제목</label><button class="copy" data-c="title">복사</button></div><div class="pkg" id="c-title">${esc(y.title)}</div>
+  <div class="row" style="justify-content:space-between"><label style="margin:0">설명</label><button class="copy" data-c="desc">복사</button></div><div class="pkg" id="c-desc">${esc(y.description)}</div>
+  <div class="row" style="justify-content:space-between"><label style="margin:0">태그</label><button class="copy" data-c="tags">복사</button></div><div class="pkg" id="c-tags">${esc((y.tags||[]).join(", "))}</div>
+  <ol class="check"><li>3단계에서 저장한 영상을 유튜브 앱 <b>+ → 동영상 업로드</b>로 선택</li><li>제목·설명 붙여넣기, "아동용 아님" 선택</li><li>AI로 만든 콘텐츠 표시 항목은 화면 안내에 따라 선택</li><li>처음엔 <b>일부 공개</b>로 올려 확인 후 공개</li></ol>
+  <div class="row"><a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube 스튜디오 열기 ↗</a></div>
+  <div class="note">자동 업로드는 내 유튜브 계정 연결(Google 인증)이 필요해서 아직 버튼 하나로는 안 돼요. 지금은 저장 → 앱에서 업로드가 가장 빨라요.</div>
+  <div class="status" id="st3"></div></div>`}
+
+function render(){
+  document.querySelectorAll(".step").forEach(b=>{const s=+b.dataset.s;b.classList.toggle("cur",s===step);b.classList.toggle("done",s<step)});
+  $("panel").innerHTML=[panel0,panel1,panel2,panel3][step]();team();
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on("gi",e=>genIdeas(e.currentTarget));on("gs",e=>genScript(e.currentTarget));on("rec",e=>record(e.currentTarget));on("savebtn",saveVid);
+  on("next0",()=>go(1));on("next1",()=>go(2));on("next2",()=>{doneAg.add("platform-packager");go(3)});
+  on("add",()=>{P.scenes.push({type:"big",lines:["새 장면"],dur:4});save();render();draw(tNow)});
+  ["topic","aud"].forEach(id=>{const e=$(id);if(e)e.oninput=()=>{P[id==="topic"?"topic":"audience"]=e.value;save()}});
+  document.querySelectorAll(".idea").forEach(b=>b.onclick=()=>{P.pick=+b.dataset.k;save();render()});
+  document.querySelectorAll(".scene").forEach(el=>{const i=+el.dataset.i;
+    el.querySelectorAll("[data-f]").forEach(inp=>inp.oninput=()=>{const s=P.scenes[i],f=inp.dataset.f;
+      if(f==="lines")s.lines=inp.value.split("\n");else if(f==="dur")s.dur=cl(+inp.value||4,2,8);else s.type=inp.value;save();if(!playing){const st=P.scenes.slice(0,i).reduce((a,x)=>a+(+x.dur||4),0);tNow=st+Math.min(2.5,(+s.dur||4)-.1);draw(tNow)}});});
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(P.scenes.length<2)return;P.scenes.splice(+b.dataset.del,1);save();render();draw(0)});
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const i=+b.dataset.go;tNow=P.scenes.slice(0,i).reduce((a,x)=>a+(+x.dur||4),0);play(tNow)});
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const txt=$("c-"+b.dataset.c).textContent;try{await navigator.clipboard.writeText(txt);b.textContent="복사됨"}catch(e){b.textContent="길게 눌러 복사"}});
+}
+function go(s){step=s;stop();render();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".step").forEach(b=>b.onclick=()=>go(+b.dataset.s));
+
+render();
+(document.fonts?document.fonts.load('900 60px "Noto Sans KR"').then(()=>document.fonts.load('500 40px "Noto Sans KR"')):Promise.resolve()).catch(()=>{}).finally(()=>{tNow=1.6;draw(tNow)});
+draw(1.6);
+if(window.claude?.use){claude.use("sample").then(s=>{sample=s}).catch(()=>{});claude.use("downloads").then(d=>{downloads=d}).catch(()=>{})}
+}
+</script>
