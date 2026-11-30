@@ -1,0 +1,15 @@
+import * as THREE from 'three';
+import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
+import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
+import { buildRocket } from './model.mjs';
+import fs from 'fs';
+const M = n => Object.assign(new THREE.MeshStandardMaterial(), { name: n });
+const g = buildRocket(THREE, { base: M('base'), dark: M('dark'), body: M('body'), accent: M('accent'), glass: M('glass') });
+g.updateMatrixWorld(true);
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const stl = new STLExporter().parse(g, { binary: true });
+fs.writeFileSync(out + '/rocket.stl', Buffer.from(stl.buffer));
+fs.writeFileSync(out + '/rocket.obj', new OBJExporter().parse(g));
+let tris = 0; g.traverse(o => { if (o.isMesh) { const gg = o.geometry; tris += (gg.index ? gg.index.count : gg.attributes.position.count) / 3; } });
+const box = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
+console.log('tris', tris, 'size mm', box.x.toFixed(1), box.y.toFixed(1), box.z.toFixed(1));
