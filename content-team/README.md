@@ -26,3 +26,9 @@
 - 영상 자르기·자막: OpusClip(AI Producer) 연결
 - 예약 게시: 각 플랫폼 예약 기능 또는 Postiz 등 연결 (항상 승인 후)
 - 매일 아침 자동 실행: Claude Code 예약 작업으로 `/daily` 등록
+
+## 🔥 인기 쇼츠 자동 수집
+- `scripts/trending_shorts.py` — 공식 YouTube Data API로 최근 48시간 한국 쇼츠를 모아 시간당 조회수, 채널 평균 대비 배수로 정렬 → `data/trends.json`
+- 매일 아침 예약 작업이 실행해서 콘텐츠 스튜디오 "지금 터진 쇼츠"에 올림
+- 필요: YouTube Data API 키 — 환경 설정의 Network secrets에 host `www.googleapis.com`, header `X-Goog-Api-Key`로 저장 (또는 환경변수 `YOUTUBE_API_KEY`)
+- 인스타 릴스는 공식 API가 없어서 자동 수집 대상이 아님 → 저장한 파일을 스튜디오 1단계에 넣어 분석
