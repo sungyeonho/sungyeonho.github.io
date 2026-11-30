@@ -4,7 +4,7 @@ import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
 import { buildRocket } from './model.mjs';
 import fs from 'fs';
 const M = n => Object.assign(new THREE.MeshStandardMaterial(), { name: n });
-const g = buildRocket(THREE, { base: M('base'), dark: M('dark'), body: M('body'), accent: M('accent'), glass: M('glass') });
+const g = buildRocket(THREE, { base: M('base'), dark: M('dark'), body: M('body'), accent: M('accent'), glass: M('glass'), metal: M('metal'), panel: M('panel') });
 g.updateMatrixWorld(true);
 const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
 const stl = new STLExporter().parse(g, { binary: true });

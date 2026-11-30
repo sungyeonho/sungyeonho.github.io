@@ -1,0 +1,302 @@
+<title>로켓 마크 II</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful toy with a real launch
+   IDEA a toy rocket on a night launch pad, beside its service tower
+   PICTURE the live 3D scene, full screen: rocket, tower, pad, mountains, moon
+   COLOUR night #0d1330, white body, red #ff4a3d accent, hazard yellow #ffc21a
+   TYPE Figtree 800 + Figtree
+   LAYOUT full-bleed canvas; title top-left, control dock bottom; phone same, dock wraps */
+html,body{height:100%;margin:0}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:#0d1330;color:#f3f5ff;font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 20px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px));pointer-events:none;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;color:#b9c1e8;font-size:15px}
+.tele{font:600 14px/1.5 Figtree,system-ui,sans-serif;color:#b9c1e8;text-align:right;font-variant-numeric:tabular-nums}
+.tele b{display:block;color:#f3f5ff;font-size:28px;font-weight:800;letter-spacing:-.01em}
+#count{position:fixed;left:0;right:0;top:16vh;text-align:center;pointer-events:none;font-weight:800;font-size:clamp(64px,12vw,140px);line-height:1;letter-spacing:-.04em;color:#fff;text-shadow:0 6px 40px rgba(255,90,40,.6)}
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(5vw,16px,env(safe-area-inset-left,0px))}
+button{font:600 15px Figtree,system-ui,sans-serif;color:#f3f5ff;background:rgba(13,19,48,.55);border:1px solid rgba(255,255,255,.24);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;backdrop-filter:blur(6px)}
+button:hover{background:rgba(255,255,255,.16)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:#f3f5ff;color:#0d1330}
+#go{background:#ff4a3d;border-color:#ff4a3d;color:#fff;font-weight:800;min-width:92px}
+.sw{display:flex;gap:8px;align-items:center;margin-left:auto}
+.sw span{font-size:14px;color:#b9c1e8}
+.sw button{width:44px;padding:0;border-width:3px}
+.stat{font-size:13px;color:#8f98c8;width:100%;margin:0}
+@media(max-width:600px){.sw{margin-left:0}.tele b{font-size:22px}}
+</style>
+<canvas id="c" aria-label="회전 가능한 로켓 3D 모델과 발사대"></canvas>
+<div class="top">
+  <div><h1>로켓 마크 II</h1><p class="sub">드래그로 돌리고, 휠이나 두 손가락으로 확대해 보세요</p></div>
+  <div class="tele" id="tele" hidden>고도<b id="alt">0 m</b>속도 <span id="spd">0</span> km/h</div>
+</div>
+<div id="count" hidden></div>
+<div class="dock">
+  <button id="go">발사</button>
+  <button id="ex" aria-pressed="false">분해도</button>
+  <button id="spin" aria-pressed="true">자동 회전</button>
+  <button id="wire" aria-pressed="false">와이어프레임</button>
+  <div class="sw"><span>포인트 색</span>
+    <button data-c="#ff4a3d" style="background:#ff4a3d" aria-label="빨강"></button>
+    <button data-c="#ffb400" style="background:#ffb400" aria-label="노랑"></button>
+    <button data-c="#2fbf71" style="background:#2fbf71" aria-label="초록"></button>
+    <button data-c="#3d7bff" style="background:#3d7bff" aria-label="파랑"></button>
+  </div>
+  <p class="stat" id="stat"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// 로켓 마크 II (단위: mm, 받침대 포함 높이 약 135mm, 3D 프린팅 가능한 한 덩어리)
+// 각 부품의 userData.ex 는 분해도에서 움직일 방향, userData.pad 는 발사 때 땅에 남는 부품
+function buildRocket(THREE, mats) {
+  const g = new THREE.Group();
+  const V = (x, y) => new THREE.Vector2(x, y);
+  const S = 20; // 둘레 분할 수
+  const add = (obj, ex = [0, 0, 0], pad = false, name = '') => {
+    if (!obj.isObject3D) obj = new THREE.Mesh(obj[0], obj[1]);
+    obj.userData.ex = ex; obj.userData.pad = pad; obj.name = name; g.add(obj); return obj;
+  };
+  const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
+  // 몸통 단면 (높이 y, 반지름 r)
+  const BODY = [[24, 12], [28, 15], [36, 17.5], [70, 18], [86, 16.5], [98, 12.6]];
+  const r = y => { for (let i = 1; i < BODY.length; i++) { const [y0, r0] = BODY[i - 1], [y1, r1] = BODY[i]; if (y <= y1) return r0 + (r1 - r0) * Math.max(0, y - y0) / (y1 - y0); } return BODY[BODY.length - 1][1]; };
+  const slope = y => (r(y + 1) - r(y - 1)) / 2;
+
+  // 받침대 + 기둥 (기둥이 노즐을 받쳐서 프린팅 때 한 덩어리가 됨)
+  const base = new THREE.Group();
+  base.add(mesh(new THREE.CylinderGeometry(30, 33, 6, 6), mats.base, 0, 3));
+  base.add(mesh(new THREE.CylinderGeometry(25, 25, 1.2, 6), mats.dark, 0, 6.6));
+  base.add(mesh(new THREE.CylinderGeometry(8.4, 6, 6, S), mats.dark, 0, 9));
+  add(base, [0, -16, 0], true, '받침대');
+
+  // 노즐 (속이 빈 종 모양)
+  const bell = [[6, 20], [7.6, 15], [10.5, 10], [11.2, 9.2], [9.6, 9.6], [6.6, 15], [5.2, 20], [6, 20]].map(p => V(p[0], p[1]));
+  add([new THREE.LatheGeometry(bell, S), mats.metal], [0, -26, 0], false, '노즐');
+  add([new THREE.CylinderGeometry(12.2, 11, 5, S), mats.dark], [0, -12, 0], false, '엔진 스커트').position.y = 21.5;
+
+  // 몸통
+  add([new THREE.LatheGeometry([V(0, 24), ...BODY.map(([y, rr]) => V(rr, y)), V(0, 98)], S), mats.body], [0, 0, 0], false, '몸통');
+  const band = (y, h, mat, name, out = 0.45) => add([new THREE.CylinderGeometry(r(y + h / 2) + out, r(y - h / 2) + out, h, S), mat], [0, 0, 0], false, name).position.y = y;
+  band(44, 6, mats.accent, '띠');
+  band(33, 2, mats.accent, '아래 띠');
+  band(62, 0.7, mats.dark, '패널 선');
+  band(80, 0.7, mats.dark, '패널 선');
+  band(92, 1.2, mats.dark, '노즈 이음새');
+
+  // 노즈콘 + 안테나
+  add([new THREE.LatheGeometry([V(0, 97.5), V(12.9, 97.5), V(10.8, 106), V(7.2, 114), V(3.2, 120), V(0, 123)], S), mats.accent], [0, 24, 0], false, '노즈콘');
+  const ant = new THREE.Group();
+  ant.add(mesh(new THREE.CylinderGeometry(0.8, 1.1, 10, 8), mats.metal, 0, 127));
+  ant.add(mesh(new THREE.SphereGeometry(1.8, 8, 6), mats.accent, 0, 132.5));
+  add(ant, [0, 36, 0], false, '안테나');
+
+  // 둥근 창 (볼트 8개 포함)
+  const port = (y, size) => {
+    const p = new THREE.Group(); p.position.set(0, y, r(y)); p.rotation.x = Math.atan(slope(y));
+    p.add(mesh(new THREE.CircleGeometry(size, S), mats.glass, 0, 0, 0.4));
+    p.add(mesh(new THREE.TorusGeometry(size, 1.4, 6, S), mats.dark, 0, 0, 0.6));
+    const bolt = new THREE.SphereGeometry(0.55, 6, 4);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; p.add(mesh(bolt, mats.metal, Math.cos(a) * size, Math.sin(a) * size, 1.9)); }
+    add(p, [0, 0, 10], false, '창문');
+  };
+  port(76, 5.5); port(58, 4);
+
+  // 뒤쪽 해치
+  const hatch = new THREE.Group();
+  hatch.add(mesh(new THREE.BoxGeometry(10, 15, 1), mats.panel, 0, 52, -r(52) - 0.1));
+  hatch.add(mesh(new THREE.BoxGeometry(4, 1, 1.2), mats.dark, 0, 48, -r(52) - 0.8));
+  add(hatch, [0, 0, -10], false, '해치');
+
+  // 자세제어 분사구 4개 + 날개 4개 (창문을 피해 45도 방향)
+  const rcs = new THREE.BoxGeometry(2.4, 4, 2.4);
+  const fin = new THREE.Shape();
+  fin.moveTo(0, 0); fin.lineTo(16, -8); fin.lineTo(19, -8); fin.lineTo(17, 0); fin.lineTo(5, 26); fin.lineTo(0, 30); fin.lineTo(0, 0);
+  const finGeo = new THREE.ExtrudeGeometry(fin, { depth: 2.6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.5, bevelSegments: 1 });
+  finGeo.translate(14, 0, -1.3);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4, dx = Math.cos(a), dz = -Math.sin(a);
+    const f = add([finGeo, mats.accent], [dx * 14, -6, dz * 14], false, '날개');
+    f.position.y = 27; f.rotation.y = a;
+    const R = r(88) + 0.6;
+    add([rcs, mats.dark], [dx * 8, 4, dz * 8], false, '분사구').position.set(dx * R, 88, dz * R);
+  }
+  return g;
+}
+const $ = id => document.getElementById(id);
+const cv = $('c');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.setClearColor(0x0d1330);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0d1330, 320, 1150);
+const cam = new THREE.PerspectiveCamera(40, 1, 1, 6000);
+const ctl = new THREE.OrbitControls(cam, cv);
+const HOME = new THREE.Vector3(0, 62, 0);
+ctl.target.copy(HOME); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.4;
+ctl.minDistance = 80; ctl.maxDistance = 520; ctl.maxPolarAngle = Math.PI * 0.53;
+scene.add(new THREE.HemisphereLight(0x9fb4ff, 0x1a1030, 0.7));
+const moonLight = new THREE.DirectionalLight(0xdfe6ff, 1.05); moonLight.position.set(-120, 200, -60); moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(2048, 2048); Object.assign(moonLight.shadow.camera, { left: -110, right: 110, top: 170, bottom: -40, far: 600 });
+scene.add(moonLight);
+const fill = new THREE.DirectionalLight(0xffc9a8, 0.35); fill.position.set(120, 60, 140); scene.add(fill);
+
+// 재질
+const flat = (c, o) => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .55, ...o });
+const mats = { base: flat(0x3a4282), dark: flat(0x262a38, { metalness: .3 }), body: flat(0xf4f5fb, { roughness: .45 }), accent: flat(0xff4a3d),
+  glass: flat(0x7fd3ff, { emissive: 0x2a7bb0, emissiveIntensity: .6, roughness: .15 }), metal: flat(0xa9b0c6, { metalness: .8, roughness: .3 }), panel: flat(0xd9dceb) };
+for (const k in mats) mats[k].name = k;
+
+// 로켓
+const rocket = buildRocket(THREE, mats);
+const parts = [...rocket.children];
+rocket.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+const body = new THREE.Group(); rocket.add(body);
+parts.forEach(p => { p.userData.p0 = p.position.clone(); p.userData.exv = new THREE.Vector3(...p.userData.ex); if (!p.userData.pad) body.add(p); });
+scene.add(rocket);
+let tris = 0; rocket.traverse(o => { if (o.isMesh) { const gg = o.geometry; tris += (gg.index ? gg.index.count : gg.attributes.position.count) / 3; } });
+$('stat').textContent = `부품 ${parts.length}개 · 삼각형 ${tris.toLocaleString()}개 · 실제 크기 57 × 134 × 66 mm · 파일: models/rocket.stl, models/rocket.obj`;
+
+// 발사대
+const concrete = flat(0x2c3466, { roughness: .95 });
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1400, 64), new THREE.MeshStandardMaterial({ color: 0x141b40, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -2; ground.receiveShadow = true; scene.add(ground);
+const padM = new THREE.Mesh(new THREE.CylinderGeometry(72, 76, 2, 8), concrete); padM.position.y = -1; padM.receiveShadow = true; scene.add(padM);
+const stripe = new THREE.InstancedMesh(new THREE.BoxGeometry(7, .3, 4), flat(0xffc21a, { roughness: .8 }), 22);
+const tmp = new THREE.Object3D();
+for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2; tmp.position.set(Math.sin(a) * 52, .15, Math.cos(a) * 52); tmp.rotation.set(0, a + Math.PI / 2, 0); tmp.updateMatrix(); stripe.setMatrixAt(i, tmp.matrix); }
+stripe.receiveShadow = true; scene.add(stripe);
+const lamps = [];
+for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + .2, l = new THREE.Mesh(new THREE.SphereGeometry(1.4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd36b })); l.position.set(Math.sin(a) * 66, 1, Math.cos(a) * 66); scene.add(l); lamps.push(l); }
+
+// 서비스 타워 (뷰어 전용 배경)
+const steel = flat(0x7d86ad, { metalness: .5, roughness: .5 });
+const tower = new THREE.Group(); tower.position.set(-48, 0, 0); scene.add(tower);
+const TH = 150, TW = 12;
+const post = new THREE.BoxGeometry(1.6, TH, 1.6);
+for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const m = new THREE.Mesh(post, steel); m.position.set(x * TW / 2, TH / 2, z * TW / 2); m.castShadow = true; tower.add(m); }
+const LV = 12, step = TH / LV, diagLen = Math.hypot(TW, step);
+const rung = new THREE.BoxGeometry(TW, .8, .8), diag = new THREE.BoxGeometry(diagLen, .6, .6);
+for (let i = 0; i < LV; i++) for (let s = 0; s < 4; s++) {
+  const face = new THREE.Group(); face.rotation.y = s * Math.PI / 2; tower.add(face);
+  const h = new THREE.Mesh(rung, steel); h.position.set(0, (i + 1) * step, TW / 2); h.castShadow = true; face.add(h);
+  const d = new THREE.Mesh(diag, steel); d.position.set(0, (i + .5) * step, TW / 2); d.rotation.z = (i % 2 ? 1 : -1) * Math.atan2(step, TW); d.castShadow = true; face.add(d);
+}
+const cap = new THREE.Mesh(new THREE.BoxGeometry(TW + 4, 3, TW + 4), steel); cap.position.y = TH + 1.5; tower.add(cap);
+const beacon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3b2f })); beacon.position.y = TH + 5; tower.add(beacon);
+const armPivot = new THREE.Group(); armPivot.position.set(TW / 2, 96, 0); tower.add(armPivot);
+const armLen = 48 - TW / 2 - 13.6;
+const arm = new THREE.Mesh(new THREE.BoxGeometry(armLen, 2.4, 4), steel); arm.position.x = armLen / 2; arm.castShadow = true; armPivot.add(arm);
+const clamp = new THREE.Mesh(new THREE.BoxGeometry(2, 5, 7), mats.dark); clamp.position.x = armLen; armPivot.add(clamp);
+
+// 먼 산, 달, 별
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const hill = flat(0x121a42, { roughness: 1 });
+for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, d = 650 + rnd() * 300, h = 50 + rnd() * 140; const m = new THREE.Mesh(new THREE.ConeGeometry(70 + rnd() * 90, h, 4 + Math.floor(rnd() * 3)), hill); m.position.set(Math.sin(a) * d, h / 2 - 2, Math.cos(a) * d); m.rotation.y = rnd() * 3; scene.add(m); }
+const moon = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfff1d0, fog: false })); moon.position.set(-1300, 900, -2100); scene.add(moon);
+const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gx = gc.getContext('2d');
+const grd = gx.createRadialGradient(64, 64, 0, 64, 64, 64); grd.addColorStop(0, 'rgba(255,240,210,.55)'); grd.addColorStop(1, 'rgba(255,240,210,0)'); gx.fillStyle = grd; gx.fillRect(0, 0, 128, 128);
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), fog: false, depthWrite: false })); glow.scale.set(520, 520, 1); glow.position.copy(moon.position); scene.add(glow);
+const sp = []; for (let i = 0; i < 1400; i++) { const t = rnd() * Math.PI * 2, p = .03 + rnd() * 1.4, r = 3000; sp.push(r * Math.cos(t) * Math.cos(p), r * Math.sin(p), r * Math.sin(t) * Math.cos(p)); }
+const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xdfe6ff, size: 2, sizeAttenuation: false, fog: false })));
+
+// 불꽃 (몸통에 붙음)
+const flames = new THREE.Group(); flames.visible = false; body.add(flames);
+const cone = (rad, h, c, o) => { const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 12, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = Math.PI; m.position.y = 9 - h / 2; flames.add(m); return m; };
+const fl = [cone(8, 40, 0xff6a1a, .7), cone(5.5, 28, 0xffb52e, .85), cone(2.8, 15, 0xfff6d0, 1)];
+const fireLight = new THREE.PointLight(0xff8a3a, 0, 260, 1.6); fireLight.position.y = 4; body.add(fireLight);
+
+// 연기
+const N = 220;
+const smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), flat(0xdfe2f2, { roughness: 1 }), N);
+smoke.frustumCulled = false; smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(smoke);
+const puffs = Array.from({ length: N }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), s: 0, life: 1, max: 1, rot: 0 }));
+let pi = 0;
+const hideSmoke = () => { puffs.forEach(q => q.life = q.max = 1); updSmoke(0); };
+function emit(y, ground) {
+  const q = puffs[pi = (pi + 1) % N];
+  q.p.set((rnd() - .5) * 6, y, (rnd() - .5) * 6);
+  if (ground) { const a = rnd() * Math.PI * 2, sp = 35 + rnd() * 55; q.v.set(Math.sin(a) * sp, 2 + rnd() * 8, Math.cos(a) * sp); q.s = 3 + rnd() * 3.5; }
+  else { q.v.set((rnd() - .5) * 6, -15 - rnd() * 10, (rnd() - .5) * 6); q.s = 1.4 + rnd() * 1.6; }
+  q.life = 0; q.max = 2.5 + rnd() * 2.5; q.rot = rnd() * 6;
+}
+function updSmoke(dt) {
+  puffs.forEach((q, i) => {
+    q.life += dt; const k = q.life / q.max;
+    if (k < 1) { q.p.addScaledVector(q.v, dt); q.v.multiplyScalar(1 - dt * 1.2); q.v.y += dt * 3; }
+    const sc = k < 1 ? q.s * (1 + k * 1.6) * (1 - k * k) : 0;
+    tmp.position.copy(q.p); tmp.rotation.set(q.rot, q.rot * .7, 0); tmp.scale.setScalar(sc); tmp.updateMatrix(); smoke.setMatrixAt(i, tmp.matrix);
+  });
+  smoke.instanceMatrix.needsUpdate = true;
+}
+hideSmoke();
+
+// UI
+const tog = (id, f) => { const b = $(id); b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); f(v); }; return b; };
+tog('spin', v => ctl.autoRotate = v);
+tog('wire', v => { for (const k in mats) mats[k].wireframe = v; });
+let exT = 0, exE = 0;
+const exB = tog('ex', v => exT = v ? 1 : 0);
+document.querySelectorAll('.sw button').forEach(b => b.onclick = () => mats.accent.color.set(b.dataset.c));
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go = $('go'), cnt = $('count');
+let state = 'idle', t = 0, alt = 0, lastAlt = 0;
+function reset() {
+  state = 'idle'; t = 0; alt = 0; body.position.set(0, 0, 0); flames.visible = false; fireLight.intensity = 0; armPivot.rotation.y = 0;
+  hideSmoke(); cnt.hidden = true; $('tele').hidden = true; go.textContent = '발사'; exB.disabled = false;
+  const off = cam.position.clone().sub(ctl.target); ctl.target.copy(HOME); cam.position.copy(HOME).add(off);
+}
+go.onclick = () => {
+  if (state !== 'idle') return reset();
+  state = 'count'; t = 0; exT = 0; exB.setAttribute('aria-pressed', 'false'); exB.disabled = true; go.textContent = '중지'; cnt.hidden = false;
+};
+function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 52 : 40; cam.updateProjectionMatrix(); }
+cam.position.set(170, 105, 215); size(); addEventListener('resize', size);
+const clock = new THREE.Clock(), shake = new THREE.Vector3();
+R.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), now = clock.elapsedTime;
+  beacon.material.color.setHex(Math.sin(now * 4) > 0 ? 0xff3b2f : 0x3a1010);
+  lamps.forEach((l, i) => l.scale.setScalar(1 + .25 * Math.sin(now * 3 + i)));
+  // 분해도
+  exE += (exT - exE) * Math.min(1, dt * 5);
+  parts.forEach(p => p.position.copy(p.userData.p0).addScaledVector(p.userData.exv, exE));
+  shake.set(0, 0, 0);
+  if (state !== 'idle') {
+    t += dt;
+    if (t < 3) cnt.textContent = 3 - Math.floor(t);
+    else if (t < 3.9) cnt.textContent = '발사!';
+    else cnt.hidden = true;
+    armPivot.rotation.y = Math.min(1, t / 2) ** 2 * -1.25;
+    const fire = t > 2.4;
+    flames.visible = fire;
+    if (fire) {
+      const f = .85 + rnd() * .35, ramp = Math.min(1, (t - 2.4) / .6);
+      fl.forEach((m, i) => m.scale.set(1, f * ramp * (1 + i * .05), 1));
+      fireLight.intensity = (2.2 + rnd()) * ramp;
+      const lift = Math.max(0, t - 3);
+      lastAlt = alt; alt = 18 * lift * lift + 5 * lift ** 3;
+      body.position.y = alt;
+      if (!reduce) {
+        if (alt < 900) for (let k = 0; k < (alt < 30 ? 2 : 1); k++) emit(alt + 6, alt < 30);
+        const amp = Math.max(0, 1.6 - lift * .25); shake.set((rnd() - .5) * amp, (rnd() - .5) * amp, (rnd() - .5) * amp);
+      }
+      $('tele').hidden = lift <= 0;
+      $('alt').textContent = Math.round(alt * 2.5).toLocaleString() + ' m';
+      $('spd').textContent = Math.round((alt - lastAlt) / dt * 9).toLocaleString();
+      if (alt < 420) { const dy = HOME.y + alt * .85 - ctl.target.y; ctl.target.y += dy; cam.position.y += dy; }
+      if (alt > 4000 && state !== 'done') { state = 'done'; go.textContent = '다시'; }
+    }
+  }
+  if (!reduce) updSmoke(dt);
+  ctl.update(); cam.position.add(shake); R.render(scene, cam); cam.position.sub(shake);
+});
+}
+</script>
